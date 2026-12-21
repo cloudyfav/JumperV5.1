@@ -1,0 +1,16 @@
+#:schema https://rlbot.org/schemas/agent.json
+[settings]
+name = "JumperV5.1"
+agent_id = "cloudy/jumperv5/1"
+loadout_file = "loadout.toml"
+run_command = "rlbot-scratch-bridge.exe"
+run_command_linux = "./rlbot-scratch-bridge"
+logo_file = "logo.png"
+
+[details]
+description = "Inspired by Jumper made in rlbot v4"
+fun_fact = "Contrary to the previous version, this one actually jumps"
+source_link = "https://github.com/cloudyfav/JumperV5.1"
+developer = "Cloudy"
+language = "Scratch (TurboWarp)"
+tags = ["1v1"]
