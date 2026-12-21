@@ -1,0 +1,10 @@
+# Bob build output
+bob_build*/
+buildinfo.toml
+
+# Local executables
+*.exe
+rlbot-scratch-bridge
+
+# Rust build output
+target/

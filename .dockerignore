@@ -1,0 +1,19 @@
+# Git metadata
+.git
+**/.git
+
+# Bob build output
+bob_build*
+
+# Rust build output
+**/target
+
+# Bun dependencies
+**/node_modules
+
+# Generated JavaScript bundles
+**/bundle.js
+
+# Local executables
+*.exe
+rlbot-scratch-bridge
