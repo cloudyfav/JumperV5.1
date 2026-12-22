@@ -1,43 +1,21 @@
-FROM oven/bun:1.3.8 AS bun
-FROM rust:1-bookworm AS build
-COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
+FROM rust:1.91.1-bookworm AS build
 
-# Install dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    clang-16 llvm-16 lld-16 libclang-16-dev cmake ninja-build nasm \
-    python3 perl git curl ca-certificates pkg-config libssl-dev \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 \
+    && rm -rf /var/lib/apt/lists/* \
+    && rustup target add x86_64-pc-windows-gnu x86_64-unknown-linux-musl
 
-ENV PATH="/usr/lib/llvm-16/bin:$PATH"
+RUN cargo install --locked --git https://github.com/cloudyfav/rlbot-scratch-compiler.git \
+    --rev bba1855ab152428452ceee40611b618260033fe5 rlbot-scratch-compiler
 
-# Install Windows cross-compilation tools
-RUN rustup target add x86_64-pc-windows-msvc \
-    && cargo install --locked cargo-xwin --version 0.25.0
-RUN rustup component add rustfmt && rustfmt --version
+WORKDIR /bot
+COPY project.sb3 bot.toml loadout.toml logo.png ./
+RUN rlbot-scratch-compiler --sb3 project.sb3 --packetrate { packetrate } --bob --out /build
 
-# Copy the Scratch interface
-WORKDIR /src
-COPY scratch-interface/ ./
+WORKDIR /build
+RUN cargo build --locked --release --target x86_64-pc-windows-gnu --target x86_64-unknown-linux-musl
 
-# Build Linux
-RUN cargo build --locked --release --target x86_64-unknown-linux-gnu \
-    && install -Dm755 target/x86_64-unknown-linux-gnu/release/rlbot-scratch-bridge \
-    /out/x86_64-unknown-linux-gnu/Jumper
-
-# Build Windows
-RUN AWS_LC_SYS_CMAKE_BUILDER=1 CMAKE_GENERATOR=Ninja \
-    cargo xwin build --locked --release --target x86_64-pc-windows-msvc \
-    && install -Dm755 target/x86_64-pc-windows-msvc/release/rlbot-scratch-bridge.exe \
-    /out/x86_64-pc-windows-msvc/Jumper.exe
-
-# Prepare Bob's output
 FROM debian:bookworm-slim
 WORKDIR /out
-
-COPY --from=build /out/ ./
-
-COPY project.sb3 x86_64-unknown-linux-gnu/project.sb3
-COPY project.sb3 x86_64-pc-windows-msvc/project.sb3
-
-# Package for Bob
-CMD ["tar", "-cf", "-", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+COPY --from=build /build/target/x86_64-pc-windows-gnu/release/scratch-bot.exe x86_64-pc-windows-gnu/
+COPY --from=build /build/target/x86_64-unknown-linux-musl/release/scratch-bot x86_64-unknown-linux-musl/
+CMD ["tar", "-cf", "-", "x86_64-pc-windows-gnu", "x86_64-unknown-linux-musl"]

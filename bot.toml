@@ -3,8 +3,8 @@
 name = "JumperV5.1"
 agent_id = "cloudy/jumperv5/1"
 loadout_file = "loadout.toml"
-run_command = "rlbot-scratch-bridge.exe"
-run_command_linux = "./rlbot-scratch-bridge"
+run_command = "dist/project/scratch-bot.exe"
+run_command_linux = "./dist/project/scratch-bot"
 logo_file = "logo.png"
 
 [details]

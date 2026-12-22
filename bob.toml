@@ -5,3 +5,6 @@ bot_configs = ["bot.toml"]
 [config.builder_config]
 builder_type = "custom"
 dockerfile = "scratch.Dockerfile"
+
+[config.builder_config.values]
+packetrate = 60
