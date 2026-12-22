@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc-mingw-w64-x
     && rustup target add x86_64-pc-windows-gnu x86_64-unknown-linux-musl
 
 RUN cargo install --locked --git https://github.com/cloudyfav/rlbot-scratch-compiler.git \
-    --rev bba1855ab152428452ceee40611b618260033fe5 rlbot-scratch-compiler
+    --rev cc28cec9fe691e56b5b4bd25bd5ba5177f460f10 rlbot-scratch-compiler
 
 WORKDIR /bot
 COPY project.sb3 bot.toml loadout.toml logo.png ./
